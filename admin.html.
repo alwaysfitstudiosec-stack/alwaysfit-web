@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALWAYSFIT | Administración</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-height: 100vh; }
+    .admin-wrap { max-width: 1050px; margin: auto; padding: 45px 20px; }
+    .admin-heading { margin-bottom: 30px; }
+    .admin-heading h1 { color: #173d2b; font-family: Georgia, serif; }
+    .admin-card { background: white; padding: 25px; margin-bottom: 25px; border: 1px solid #e8e5dc; }
+    .admin-card h2 { color: #173d2b; margin-bottom: 18px; font-size: 20px; }
+    .admin-form { display: grid; gap: 14px; }
+    .admin-form label { font-size: 12px; font-weight: 700; color: #173d2b; }
+    .admin-form input, .admin-form textarea, .admin-form select {
+      width: 100%; padding: 12px; border: 1px solid #d9ded7;
+      background: #fff; font: inherit; margin-top: 6px;
+    }
+    .admin-form textarea { min-height: 100px; resize: vertical; }
+    .admin-btn {
+      border: 0; padding: 13px 20px; background: #173d2b;
+      color: white; font-weight: 700; cursor: pointer;
+    }
+    .admin-btn.gold { background: #b99a5b; color: #102b1e; }
+    .admin-btn.danger { background: #9b3434; }
+    .admin-btn:disabled { opacity: .5; }
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .admin-event {
+      border: 1px solid #e8e5dc; padding: 16px; margin-top: 12px;
+      display: flex; justify-content: space-between; gap: 15px;
+      align-items: center; flex-wrap: wrap; background: white;
+    }
+    .admin-event h3 { color: #173d2b; }
+    .admin-event p { color: #777d76; font-size: 12px; }
+    .status { color: #8b713e; font-size: 11px; font-weight: bold; }
+    #adminMessage { padding: 12px; margin: 12px 0; font-size: 13px; }
+    .hidden { display: none !important; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+    @media(max-width:600px) {
+      .admin-wrap { padding: 25px 12px; }
+      .admin-card { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">A</span>
+    <span>ALWAYS<span class="logo-light">FIT</span></span>
+  </a>
+  <a href="index.html" class="header-button">VER PÁGINA</a>
+</header>
+
+<main class="admin-wrap">
+
+  <div class="admin-heading">
+    <span class="eyebrow">CENTRO DE CONTROL</span>
+    <h1>Administración ALWAYSFIT</h1>
+    <p>Gestiona tus eventos, publicaciones y experiencias deportivas.</p>
+  </div>
+
+  <div id="adminMessage" role="status" aria-live="polite"></div>
+
+  <section id="loginSection" class="admin-card">
+    <h2>Acceso administrador</h2>
+    <form id="loginForm" class="admin-form">
+      <label>
+        Correo electrónico
+        <input type="email" id="loginEmail" required
+          autocomplete="username"
+          value="alwaysfit.studios.ec@gmail.com">
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" id="loginPassword" required
+          autocomplete="current-password">
+      </label>
+
+      <button class="admin-btn gold" type="submit">
+        INICIAR SESIÓN
+      </button>
+    </form>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div class="admin-top admin-card">
+      <div>
+        <span class="eyebrow">BIENVENIDO</span>
+        <h2>Tu panel de control</h2>
+        <p id="adminUser"></p>
+      </div>
+      <button id="logoutButton" class="admin-btn danger">
+        CERRAR SESIÓN
+      </button>
+    </div>
+
+    <section class="admin-card">
+      <h2 id="formTitle">Crear nuevo evento</h2>
+
+      <form id="eventForm" class="admin-form">
+        <input type="hidden" id="eventId">
+
+        <label>
+          Nombre del evento *
+          <input id="eventName" type="text" required maxlength="150"
+            placeholder="Ej. Running Championship">
+        </label>
+
+        <label>
+          Descripción
+          <textarea id="eventDescription"
+            placeholder="Describe tu evento..."></textarea>
+        </label>
+
+        <label>
+          Fecha *
+          <input id="eventDate" type="date" required>
+        </label>
+
+        <label>
+          Hora
+          <input id="eventTime" type="time">
+        </label>
+
+        <label>
+          Ubicación
+          <input id="eventLocation" type="text"
+            placeholder="Santo Domingo, Ecuador">
+        </label>
+
+        <label>
+          Fotografía del evento
+          <input id="eventImage" type="file"
+            accept="image/jpeg,image/png,image/webp">
+        </label>
+
+        <label>
+          Enlace de inscripción (opcional)
+          <input id="eventRegistration" type="url"
+            placeholder="https://...">
+        </label>
+
+        <label>
+          Estado
+          <select id="eventStatus">
+            <option value="draft">Borrador (no visible)</option>
+            <option value="published">Publicado</option>
+          </select>
+        </label>
+
+        <label>
+          Programar publicación (opcional)
+          <input id="publishAt" type="datetime-local">
+        </label>
+
+        <div class="admin-actions">
+          <button class="admin-btn gold" type="submit">
+            GUARDAR EVENTO
+          </button>
+          <button id="cancelEdit" class="admin-btn" type="button">
+            LIMPIAR FORMULARIO
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-card">
+      <h2>Mis eventos</h2>
+      <div id="eventsList">Cargando eventos...</div>
+    </section>
+
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
