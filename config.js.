@@ -1,0 +1,10 @@
+
+window.ALWAYSFIT_CONFIG = {
+  SUPABASE_URL: "https://vzvcvatvlbwpmzuywuzm.supabase.co/rest/v1/",
+  SUPABASE_KEY: "sb_publishable_adykDUHnw2mpTd7oijLVKw_Gv07pZg7",
+
+  INSTAGRAM: "https://www.instagram.com/alwaysfit.ec/",
+  WHATSAPP: "https://wa.me/593997267041",
+
+  ADMIN_EMAIL: "alwaysfit.studios.ec@gmail.com"
+};
