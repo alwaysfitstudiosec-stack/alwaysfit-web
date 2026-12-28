@@ -1,0 +1,131 @@
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const grid = document.getElementById("eventsGrid");
+  const year = document.getElementById("year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  if (!grid) return;
+
+  const config = window.ALWAYSFIT_CONFIG;
+
+  if (!config || !config.SUPABASE_URL || !config.SUPABASE_KEY) {
+    grid.textContent = "Estamos preparando nuestros próximos eventos.";
+    return;
+  }
+
+  if (
+    config.SUPABASE_URL.includes("PEGA_AQUI") ||
+    config.SUPABASE_KEY.includes("PEGA_AQUI")
+  ) {
+    grid.textContent = "Próximamente anunciaremos nuestros eventos.";
+    return;
+  }
+
+  if (!window.supabase) {
+    grid.textContent = "No se pudo conectar con el servicio. Intenta más tarde.";
+    return;
+  }
+
+  try {
+    const client = window.supabase.createClient(
+      config.SUPABASE_URL,
+      config.SUPABASE_KEY
+    );
+
+    const { data, error } = await client
+      .from("events")
+      .select("*")
+      .eq("status", "published")
+      .order("event_date", { ascending: true });
+
+    if (error) throw error;
+
+    grid.replaceChildren();
+
+    if (!data || data.length === 0) {
+      grid.textContent = "Próximamente descubrirás nuestros eventos.";
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const upcomingEvents = data.filter(event =>
+      event.event_date >= today
+    );
+
+    if (upcomingEvents.length === 0) {
+      grid.textContent = "Próximamente anunciaremos nuevos eventos.";
+      return;
+    }
+
+    upcomingEvents.forEach(event => {
+      const card = document.createElement("article");
+      card.className = "event-card";
+
+      if (event.image_url) {
+        const image = document.createElement("img");
+        image.className = "event-image";
+        image.src = event.image_url;
+        image.alt = event.title || "Evento ALWAYSFIT";
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
+
+      const info = document.createElement("div");
+      info.className = "event-info";
+
+      const date = document.createElement("span");
+      date.className = "event-date";
+
+      const dateParts = event.event_date.split("-");
+      date.textContent = dateParts.length === 3
+        ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`
+        : event.event_date;
+
+      info.appendChild(date);
+
+      const title = document.createElement("h3");
+      title.textContent = event.title;
+      info.appendChild(title);
+
+      const description = document.createElement("p");
+      description.textContent = event.description || "";
+      info.appendChild(description);
+
+      if (event.location) {
+        const location = document.createElement("p");
+        location.textContent = "Ubicación: " + event.location;
+        info.appendChild(location);
+      }
+
+      if (event.event_time) {
+        const time = document.createElement("p");
+        time.textContent = "Hora: " + event.event_time.slice(0, 5);
+        info.appendChild(time);
+      }
+
+      const button = document.createElement("a");
+      button.className = "event-button";
+      button.textContent = "INSCRÍBETE";
+
+      const registrationUrl =
+        event.registration_url || config.WHATSAPP;
+
+      button.href = registrationUrl;
+      button.target = "_blank";
+      button.rel = "noopener noreferrer";
+
+      info.appendChild(button);
+      card.appendChild(info);
+      grid.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Error cargando eventos:", error);
+    grid.textContent =
+      "No pudimos cargar los eventos. Intenta nuevamente más tarde.";
+  }
+});
